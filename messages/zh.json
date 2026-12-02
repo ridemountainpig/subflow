@@ -291,6 +291,24 @@
             "savingSettings": "儲存設定中",
             "emailNotifySaved": "成功儲存通知設定"
         },
+        "pushNotifyDialog": {
+            "title": "推播通知",
+            "notify": "在此裝置通知",
+            "notifyDescription": "在訂閱扣款前一天，於這台裝置收到通知。每台裝置需要各自開啟。",
+            "unsupported": "這個瀏覽器不支援推播通知。",
+            "iosInstall": "在 iPhone 或 iPad（iOS 16.4 以上）上，請在 Safari 點「分享」並選擇「加入主畫面」，再從主畫面的 Subflow 圖示開啟後開啟此功能。",
+            "denied": "Subflow 的通知已被封鎖，請到瀏覽器或系統設定允許通知後再試一次。",
+            "notConfigured": "推播通知目前無法使用。",
+            "enabled": "已開啟推播通知",
+            "disabled": "已關閉推播通知",
+            "failed": "無法更新推播通知設定，請再試一次。",
+            "sendTest": "傳送測試通知",
+            "sendingTest": "傳送中",
+            "testSent": "已傳送測試通知",
+            "testFailed": "無法傳送測試通知",
+            "testTitle": "Subflow 通知已開啟",
+            "testBody": "訂閱扣款前一天，你會在這裡收到提醒。"
+        },
         "preferencesDialog": {
             "title": "偏好設定",
             "notAmortizeYearlySubscriptions": "不攤提年訂閱與季訂閱費用",
@@ -336,7 +354,8 @@
             "list2": "履行雙方合約義務",
             "list3": "優化產品與服務內容",
             "list4": "遵循法律規定或主管機關之要求",
-            "content3": "除非事先獲得您的同意，或符合法律規定，本網站不會將可識別您身分的個人資料提供予第三方（無論境內或境外），亦不會用於蒐集目的以外之用途。"
+            "content3": "除非事先獲得您的同意，或符合法律規定，本網站不會將可識別您身分的個人資料提供予第三方（無論境內或境外），亦不會用於蒐集目的以外之用途。",
+            "push": "若您開啟推播通知，我們會將瀏覽器的推播訂閱資訊（推播服務網址與加密金鑰）與您的帳戶一併儲存，僅用於傳送付款提醒。關閉推播通知後即會刪除。"
         },
         "section3": {
             "title": "三、資料之保護",

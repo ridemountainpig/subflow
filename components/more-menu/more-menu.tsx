@@ -9,6 +9,7 @@ import {
     DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import EmailNotifyDialog from "@/components/more-menu/email-notify-dialog";
+import PushNotifyDialog from "@/components/more-menu/push-notify-dialog";
 import PreferencesDialog from "@/components/more-menu/preferences-dialog";
 import ApiKeyDialog from "@/components/more-menu/api-key-dialog";
 
@@ -55,6 +56,7 @@ export default function MoreMenu() {
                     setDropdownMenuOpen={setOpen}
                     autoOpen={autoOpenEmailNotify}
                 />
+                <PushNotifyDialog setDropdownMenuOpen={setOpen} />
                 <PreferencesDialog setDropdownMenuOpen={setOpen} />
                 <ApiKeyDialog
                     setDropdownMenuOpen={setOpen}
