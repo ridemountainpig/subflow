@@ -86,10 +86,14 @@ export default function PushNotifyDialog({
     const [permission, setPermission] =
         useState<NotificationPermission>("default");
     const [subscribed, setSubscribed] = useState(false);
+    // The switch stays disabled until the saved state is known, so a late
+    // status read can't overwrite the result of a tap.
+    const [statusLoaded, setStatusLoaded] = useState(false);
     const [busy, setBusy] = useState(false);
     const [testing, setTesting] = useState(false);
 
     const refresh = useCallback(async () => {
+        setStatusLoaded(false);
         const s = detectSupport();
         setSupport(s);
         if (s !== "ok") return;
@@ -97,10 +101,15 @@ export default function PushNotifyDialog({
         const registration = await navigator.serviceWorker.getRegistration();
         const sub = await registration?.pushManager.getSubscription();
         setSubscribed(sub ? await isPushSubscribed(sub.endpoint) : false);
+        setStatusLoaded(true);
     }, []);
 
     useEffect(() => {
-        if (open) refresh().catch(() => setSubscribed(false));
+        if (!open) return;
+        refresh().catch(() => {
+            setSubscribed(false);
+            setStatusLoaded(true);
+        });
     }, [open, refresh]);
 
     const enable = async () => {
@@ -224,7 +233,8 @@ export default function PushNotifyDialog({
                             <Switch
                                 checked={subscribed}
                                 onCheckedChange={handleToggle}
-                                disabled={!canToggle || busy}
+                                disabled={!canToggle || !statusLoaded || busy}
+                                aria-label={t("notify")}
                                 className="data-[state=checked]:bg-subflow-100 data-[state=unchecked]:bg-subflow-600 mr-1 scale-125 focus-visible:ring-0 focus-visible:ring-offset-0"
                             />
                         </div>

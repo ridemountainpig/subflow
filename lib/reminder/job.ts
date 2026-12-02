@@ -272,10 +272,17 @@ export async function runPaymentReminders(
         summary.push.skipped = "not_configured";
     } else {
         const PushSubscriptionModel = getPushSubscriptionModel(db);
-        const pushUserIds = (await PushSubscriptionModel.distinct(
-            "userId",
-            test ? { userId: { $in: rows.map((r) => r.userId) } } : {},
-        )) as string[];
+        let pushUserIds: string[] = [];
+        try {
+            pushUserIds = (await PushSubscriptionModel.distinct(
+                "userId",
+                test ? { userId: { $in: rows.map((r) => r.userId) } } : {},
+            )) as string[];
+        } catch (error) {
+            // Email already went out; don't let push turn the run into a 500.
+            summary.push.failed += 1;
+            console.error("Could not load push subscriptions:", error);
+        }
 
         for (const userId of pushUserIds) {
             try {
@@ -285,7 +292,7 @@ export async function runPaymentReminders(
                     .lean()) as unknown as {
                     language: ReminderLanguage;
                 } | null;
-                const email = await getUserEmail(userId, EmailModel);
+                const email = await getClerkPrimaryEmail(userId);
                 const recipient: ReminderRecipient = {
                     userIds: [userId],
                     email,
@@ -343,25 +350,20 @@ export async function runPaymentReminders(
 
 /**
  * Shared subscriptions are matched by email, so push needs the user's
- * address too. Clerk's primary email is what co-subscription invites use;
- * the saved notification email is the fallback.
+ * address too. Only Clerk's verified primary address is trusted here: the
+ * saved notification email is user-typed and could belong to someone else.
+ * Without it, only the user's own subscriptions are included.
  */
-async function getUserEmail(
-    userId: string,
-    EmailModel: ReturnType<typeof getEmailModel>,
-): Promise<string> {
+async function getClerkPrimaryEmail(userId: string): Promise<string> {
     try {
         const client = await clerkClient();
         const user = await client.users.getUser(userId);
         const primary = user.emailAddresses.find(
             (e) => e.id === user.primaryEmailAddressId,
         )?.emailAddress;
-        if (primary) return primary.toLowerCase().trim();
+        return primary?.toLowerCase().trim() ?? "";
     } catch (error) {
         console.error(`Could not load Clerk user ${userId}:`, error);
+        return "";
     }
-    const saved = (await EmailModel.findOne({ userId })
-        .select("email")
-        .lean()) as unknown as { email?: string } | null;
-    return saved?.email?.toLowerCase().trim() ?? "";
 }

@@ -6,6 +6,8 @@ export default function manifest(): MetadataRoute.Manifest {
         short_name: "Subflow",
         description:
             "Easily flow through your subscriptions with Subflow. Track spending, organize recurring payments, and take control of your subscription management.",
+        // Keeps the identity of apps installed when start_url was "/".
+        id: "/",
         start_url: "/subscription",
         scope: "/",
         display: "standalone",

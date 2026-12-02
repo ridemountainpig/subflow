@@ -3,7 +3,7 @@
 import { requireAuth } from "@/app/actions/action";
 import { connectToDatabase } from "@/lib/mongodb";
 import { getPushSubscriptionModel } from "@/models/PushSubscription";
-import { sendPushToUser } from "@/lib/push/send";
+import { isAllowedPushEndpoint, sendPushToUser } from "@/lib/push/send";
 
 type Language = "en" | "zh" | "ja" | "es";
 const LANGUAGES: Language[] = ["en", "zh", "ja", "es"];
@@ -14,14 +14,9 @@ export interface BrowserPushSubscription {
 }
 
 function assertSubscription(sub: BrowserPushSubscription) {
-    let url: URL;
-    try {
-        url = new URL(sub?.endpoint);
-    } catch {
-        throw new Error("Invalid push subscription");
-    }
     if (
-        url.protocol !== "https:" ||
+        typeof sub?.endpoint !== "string" ||
+        !isAllowedPushEndpoint(sub.endpoint) ||
         typeof sub.keys?.p256dh !== "string" ||
         typeof sub.keys?.auth !== "string" ||
         !sub.keys.p256dh ||

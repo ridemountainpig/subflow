@@ -18,6 +18,49 @@ export interface PushResult {
     removed: number;
 }
 
+const PUSH_TIMEOUT_MS = 10_000;
+
+// Endpoints browsers hand out. Anything else is refused so a stored
+// subscription can't make the server call an arbitrary host.
+const PUSH_SERVICE_HOSTS = [
+    "fcm.googleapis.com",
+    "android.googleapis.com",
+    "updates.push.services.mozilla.com",
+    "push.services.mozilla.com",
+    "web.push.apple.com",
+];
+const PUSH_SERVICE_SUFFIXES = [".push.apple.com", ".notify.windows.com"];
+
+export function isAllowedPushEndpoint(endpoint: string): boolean {
+    let url: URL;
+    try {
+        url = new URL(endpoint);
+    } catch {
+        return false;
+    }
+    if (url.protocol !== "https:" || url.port !== "" || url.username) {
+        return false;
+    }
+    const host = url.hostname.toLowerCase();
+    return (
+        PUSH_SERVICE_HOSTS.includes(host) ||
+        PUSH_SERVICE_SUFFIXES.some((suffix) => host.endsWith(suffix))
+    );
+}
+
+function withTimeout<T>(promise: Promise<T>, ms: number): Promise<T> {
+    let timer: ReturnType<typeof setTimeout>;
+    return Promise.race([
+        promise,
+        new Promise<never>((_, reject) => {
+            timer = setTimeout(
+                () => reject(new Error(`Push request timed out after ${ms}ms`)),
+                ms,
+            );
+        }),
+    ]).finally(() => clearTimeout(timer));
+}
+
 let configured = false;
 
 export function isPushConfigured(): boolean {
@@ -68,11 +111,23 @@ export async function sendPushToUser(
 
     await Promise.all(
         subscriptions.map(async (sub) => {
+            if (!isAllowedPushEndpoint(sub.endpoint)) {
+                await PushSubscription.deleteOne({ _id: sub._id });
+                result.removed += 1;
+                return;
+            }
             try {
-                await webpush.sendNotification(
-                    { endpoint: sub.endpoint, keys: sub.keys },
-                    body,
-                    { TTL: 60 * 60 * 24, urgency: "normal" },
+                await withTimeout(
+                    webpush.sendNotification(
+                        { endpoint: sub.endpoint, keys: sub.keys },
+                        body,
+                        {
+                            TTL: 60 * 60 * 24,
+                            urgency: "normal",
+                            timeout: PUSH_TIMEOUT_MS,
+                        },
+                    ),
+                    PUSH_TIMEOUT_MS + 2_000,
                 );
                 result.sent += 1;
             } catch (error) {
