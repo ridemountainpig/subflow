@@ -360,8 +360,9 @@ async function getClerkPrimaryEmail(userId: string): Promise<string> {
         const user = await client.users.getUser(userId);
         const primary = user.emailAddresses.find(
             (e) => e.id === user.primaryEmailAddressId,
-        )?.emailAddress;
-        return primary?.toLowerCase().trim() ?? "";
+        );
+        if (primary?.verification?.status !== "verified") return "";
+        return primary.emailAddress.toLowerCase().trim();
     } catch (error) {
         console.error(`Could not load Clerk user ${userId}:`, error);
         return "";
