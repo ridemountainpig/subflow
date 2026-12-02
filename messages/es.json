@@ -291,6 +291,24 @@
             "savingSettings": "Guardando ajustes",
             "emailNotifySaved": "Ajustes de notificación guardados correctamente"
         },
+        "pushNotifyDialog": {
+            "title": "Notificaciones push",
+            "notify": "Notificar en este dispositivo",
+            "notifyDescription": "Recibe una notificación en este dispositivo el día antes de que se cobre una suscripción. Actívalo en cada dispositivo por separado.",
+            "unsupported": "Este navegador no admite notificaciones push.",
+            "iosInstall": "En iPhone o iPad (iOS 16.4 o posterior), toca Compartir en Safari, elige \"Añadir a pantalla de inicio\" y abre Subflow desde ese icono para activarlo.",
+            "denied": "Las notificaciones de Subflow están bloqueadas. Permítelas en la configuración del navegador o del sistema e inténtalo de nuevo.",
+            "notConfigured": "Las notificaciones push no están disponibles por ahora.",
+            "enabled": "Notificaciones push activadas",
+            "disabled": "Notificaciones push desactivadas",
+            "failed": "No se pudieron actualizar las notificaciones push. Inténtalo de nuevo.",
+            "sendTest": "Enviar notificación de prueba",
+            "sendingTest": "Enviando",
+            "testSent": "Notificación de prueba enviada",
+            "testFailed": "No se pudo enviar la notificación de prueba",
+            "testTitle": "Las notificaciones de Subflow están activadas",
+            "testBody": "Aquí recibirás un recordatorio el día antes de que se cobre una suscripción."
+        },
         "preferencesDialog": {
             "title": "Preferencias",
             "notAmortizeYearlySubscriptions": "No amortizar suscripciones anuales ni trimestrales",
@@ -336,7 +354,8 @@
             "list2": "Para cumplir obligaciones contractuales",
             "list3": "Para mejorar nuestros productos y servicios",
             "list4": "Para cumplir con obligaciones legales o solicitudes de autoridades competentes",
-            "content3": "A menos que se obtenga consentimiento previo o sea requerido por ley, este sitio web no proporcionará tus datos de identificación personal a terceros (ya sean nacionales o extranjeros), ni usará los datos más allá de los fines para los que fueron recopilados."
+            "content3": "A menos que se obtenga consentimiento previo o sea requerido por ley, este sitio web no proporcionará tus datos de identificación personal a terceros (ya sean nacionales o extranjeros), ni usará los datos más allá de los fines para los que fueron recopilados.",
+            "push": "Si activas las notificaciones push, guardamos la suscripción push de tu navegador (una dirección del servicio push y sus claves de cifrado) junto con tu cuenta, solo para enviar recordatorios de pago. Al desactivarlas, se elimina."
         },
         "section3": {
             "title": "3. Protección de datos",

@@ -1,5 +1,8 @@
+import { clerkClient } from "@clerk/nextjs/server";
 import { connectToDatabase } from "@/lib/mongodb";
 import { getEmailModel } from "@/models/Email";
+import { getPushSubscriptionModel } from "@/models/PushSubscription";
+import { isPushConfigured, sendPushToUser } from "@/lib/push/send";
 import { getSubscriptionModel } from "@/models/Subscription";
 import { maskEmail, sendEmail } from "@/lib/email/send";
 import {
@@ -9,6 +12,7 @@ import {
 } from "@/lib/reminder/schedule";
 import {
     buildReminderEmail,
+    buildReminderPush,
     type ReminderItem,
     type ReminderLanguage,
 } from "@/lib/reminder/template";
@@ -75,6 +79,13 @@ export interface ReminderRunSummary {
     recipients: number;
     sent: number;
     failed: number;
+    /** Push notifications, counted per user (a user can have several devices). */
+    push: {
+        users: number;
+        sent: number;
+        failed: number;
+        skipped?: "not_configured";
+    };
 }
 
 /**
@@ -121,10 +132,7 @@ export function toReminderItems(
     return { own, shared };
 }
 
-/**
- * Everything that reaches one user happens here, so other channels (such as
- * push notifications) can be added next to the email.
- */
+/** Sends the reminder email to one address. Push goes out in its own pass. */
 export async function sendReminderToUser(
     recipient: ReminderRecipient,
     own: ReminderItem[],
@@ -219,6 +227,7 @@ export async function runPaymentReminders(
         recipients: 0,
         sent: 0,
         failed: 0,
+        push: { users: 0, sent: 0, failed: 0 },
     };
 
     let attempted = 0;
@@ -258,6 +267,101 @@ export async function runPaymentReminders(
         }
     }
 
+    // Push is independent of email: a user may have push on and email off.
+    if (!isPushConfigured()) {
+        summary.push.skipped = "not_configured";
+    } else {
+        const PushSubscriptionModel = getPushSubscriptionModel(db);
+        const pushUserIds = (await PushSubscriptionModel.distinct(
+            "userId",
+            test ? { userId: { $in: rows.map((r) => r.userId) } } : {},
+        )) as string[];
+
+        for (const userId of pushUserIds) {
+            try {
+                const latest = (await PushSubscriptionModel.findOne({ userId })
+                    .sort({ updatedAt: -1 })
+                    .select("language")
+                    .lean()) as unknown as {
+                    language: ReminderLanguage;
+                } | null;
+                const email = await getUserEmail(userId, EmailModel);
+                const recipient: ReminderRecipient = {
+                    userIds: [userId],
+                    email,
+                    language: latest?.language ?? "en",
+                };
+
+                const subscriptions = (await SubscriptionModel.find({
+                    $or: [
+                        { userId },
+                        ...(email
+                            ? [
+                                  {
+                                      coSubscribers: {
+                                          $elemMatch: { email, confirm: true },
+                                      },
+                                  },
+                              ]
+                            : []),
+                    ],
+                }).lean()) as unknown as StoredSubscription[];
+
+                const due = options.includeAll
+                    ? subscriptions
+                    : subscriptions.filter((s) => isChargedTomorrow(s, today));
+                const { own, shared } = toReminderItems(recipient, due);
+                if (own.length + shared.length === 0) continue;
+
+                summary.push.users += 1;
+                const { title, body } = buildReminderPush(
+                    recipient.language,
+                    own,
+                    shared,
+                );
+                const result = await sendPushToUser(userId, {
+                    title,
+                    body,
+                    url: "/subscription",
+                    tag: `payment-reminder-${tomorrow.year}-${tomorrow.month}-${tomorrow.date}`,
+                });
+                summary.push.sent += result.sent;
+                summary.push.failed += result.failed;
+            } catch (error) {
+                summary.push.failed += 1;
+                console.error(
+                    `Push reminder failed for user ${userId}:`,
+                    error,
+                );
+            }
+        }
+    }
+
     console.log("Payment reminder run finished:", summary);
     return summary;
+}
+
+/**
+ * Shared subscriptions are matched by email, so push needs the user's
+ * address too. Clerk's primary email is what co-subscription invites use;
+ * the saved notification email is the fallback.
+ */
+async function getUserEmail(
+    userId: string,
+    EmailModel: ReturnType<typeof getEmailModel>,
+): Promise<string> {
+    try {
+        const client = await clerkClient();
+        const user = await client.users.getUser(userId);
+        const primary = user.emailAddresses.find(
+            (e) => e.id === user.primaryEmailAddressId,
+        )?.emailAddress;
+        if (primary) return primary.toLowerCase().trim();
+    } catch (error) {
+        console.error(`Could not load Clerk user ${userId}:`, error);
+    }
+    const saved = (await EmailModel.findOne({ userId })
+        .select("email")
+        .lean()) as unknown as { email?: string } | null;
+    return saved?.email?.toLowerCase().trim() ?? "";
 }
