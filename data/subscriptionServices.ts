@@ -1078,4 +1078,24 @@ export const subscriptionServices: SubscriptionServices[] = [
         name: "LogBrew",
         icon: Svgl.LogBrew,
     },
+    {
+        uuid: "867d15d4-e0df-4ac9-9ff7-81bd412c2b9f",
+        name: "Devin",
+        icon: Svgl.Devin,
+    },
+    {
+        uuid: "8451af6c-60ef-4d37-9d82-1538a83dfee9",
+        name: "Docker",
+        icon: Svgl.DockerDark,
+    },
+    {
+        uuid: "641774ac-f684-4c23-8ff8-1421beb1ddb8",
+        name: "Kiro",
+        icon: Svgl.Kiro,
+    },
+    {
+        uuid: "d8c5b8d5-cd6b-469c-985e-d9304f146e8f",
+        name: "Muse",
+        icon: Svgl.Muse,
+    },
 ];
