@@ -48,6 +48,7 @@ export default function Privacy() {
                                     <li>{t("section2.list4")}</li>
                                 </ul>
                                 <p>{t("section2.content3")}</p>
+                                <p>{t("section2.push")}</p>
                             </div>
                         </section>
 

@@ -291,6 +291,24 @@
             "savingSettings": "Saving Settings",
             "emailNotifySaved": "Notification Settings Saved Successfully"
         },
+        "pushNotifyDialog": {
+            "title": "Push Notifications",
+            "notify": "Notify this device",
+            "notifyDescription": "Get a notification on this device the day before a subscription is charged. Turn it on separately on each device.",
+            "unsupported": "This browser doesn't support push notifications.",
+            "iosInstall": "On iPhone or iPad (iOS 16.4 or later), tap Share in Safari, choose \"Add to Home Screen\", then open Subflow from the Home Screen icon to turn this on.",
+            "denied": "Notifications are blocked for Subflow. Allow them in your browser or system settings, then try again.",
+            "notConfigured": "Push notifications aren't available right now.",
+            "enabled": "Push notifications turned on",
+            "disabled": "Push notifications turned off",
+            "failed": "Couldn't update push notifications. Please try again.",
+            "sendTest": "Send test notification",
+            "sendingTest": "Sending",
+            "testSent": "Test notification sent",
+            "testFailed": "Couldn't send the test notification",
+            "testTitle": "Subflow notifications are on",
+            "testBody": "You'll get a reminder here the day before a subscription is charged."
+        },
         "preferencesDialog": {
             "title": "Preferences",
             "notAmortizeYearlySubscriptions": "Do Not Amortize Yearly or Quarterly Subscriptions",
@@ -336,7 +354,8 @@
             "list2": "To fulfill contractual obligations",
             "list3": "To improve our products and services",
             "list4": "To comply with legal obligations or requests from competent authorities",
-            "content3": "Unless prior consent is obtained or otherwise required by law, this website will not provide your personally identifiable data to third parties (whether domestic or foreign), nor will it use the data beyond the purposes for which it was collected."
+            "content3": "Unless prior consent is obtained or otherwise required by law, this website will not provide your personally identifiable data to third parties (whether domestic or foreign), nor will it use the data beyond the purposes for which it was collected.",
+            "push": "If you turn on push notifications, we store your browser's push subscription (a push service address and its encryption keys) together with your account, only to send payment reminders. Turning push notifications off deletes it."
         },
         "section3": {
             "title": "3. Data Protection",

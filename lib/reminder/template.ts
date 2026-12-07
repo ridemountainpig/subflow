@@ -322,3 +322,17 @@ export function buildReminderEmail(
         html,
     };
 }
+
+/** Short version of the reminder for a push notification. */
+export function buildReminderPush(
+    language: ReminderLanguage,
+    ownItems: ReminderItem[],
+    coItems: ReminderItem[],
+): { title: string; body: string } {
+    const t = copy[language] ?? copy.en;
+    const all = [...ownItems, ...coItems];
+    return {
+        title: t.subject(all[0]?.name ?? "Subflow", all.length),
+        body: t.preheader(all.length, formatTotal(all)),
+    };
+}
