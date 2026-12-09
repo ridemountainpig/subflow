@@ -326,20 +326,32 @@ export function buildReminderEmail(
 // Notifications show only a few lines, so long lists end with "+N more".
 const PUSH_MAX_ITEMS = 5;
 // Subscription names have no length limit, but push services may reject
-// payloads over 4 KB, so long names are cut.
+// payloads over 4 KB, so long names are cut by both length and UTF-8 bytes.
 const PUSH_MAX_NAME = 40;
+const PUSH_MAX_NAME_BYTES = 160;
 
 // Split by grapheme so a cut never separates a letter from its marks.
 const graphemes = new Intl.Segmenter(undefined, { granularity: "grapheme" });
+const utf8 = new TextEncoder();
 
 const shortName = (name: string) => {
-    const chars = Array.from(
-        graphemes.segment(name.trim()),
-        (part) => part.segment,
-    );
-    return chars.length > PUSH_MAX_NAME
-        ? `${chars.slice(0, PUSH_MAX_NAME - 1).join("")}…`
-        : chars.join("");
+    const trimmed = name.trim();
+    const parts = Array.from(graphemes.segment(trimmed), (p) => p.segment);
+    if (
+        parts.length <= PUSH_MAX_NAME &&
+        utf8.encode(trimmed).length <= PUSH_MAX_NAME_BYTES
+    ) {
+        return trimmed;
+    }
+    // Keep whole graphemes, leaving room for the ellipsis.
+    let kept = "";
+    let bytes = 0;
+    for (const part of parts.slice(0, PUSH_MAX_NAME - 1)) {
+        bytes += utf8.encode(part).length;
+        if (bytes > PUSH_MAX_NAME_BYTES - 3) break;
+        kept += part;
+    }
+    return `${kept}…`;
 };
 
 const pushMore: Record<ReminderLanguage, (n: number) => string> = {
