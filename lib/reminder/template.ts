@@ -323,16 +323,48 @@ export function buildReminderEmail(
     };
 }
 
-/** Short version of the reminder for a push notification. */
+// Notifications show only a few lines, so long lists end with "+N more".
+const PUSH_MAX_ITEMS = 5;
+
+const pushMore: Record<ReminderLanguage, (n: number) => string> = {
+    en: (n) => `+${n} more`,
+    zh: (n) => `還有 ${n} 筆`,
+    ja: (n) => `ほか ${n} 件`,
+    es: (n) => `y ${n} más`,
+};
+
+/**
+ * Push version of the reminder: one line per subscription with its amount
+ * (shared ones show the user's share), then the total when there are several.
+ */
 export function buildReminderPush(
     language: ReminderLanguage,
     ownItems: ReminderItem[],
     coItems: ReminderItem[],
 ): { title: string; body: string } {
-    const t = copy[language] ?? copy.en;
+    const lang = copy[language] ? language : "en";
+    const t = copy[lang];
     const all = [...ownItems, ...coItems];
+    const rows = [
+        ...ownItems.map((s) => ({ s, shared: false })),
+        ...coItems.map((s) => ({ s, shared: true })),
+    ];
+
+    const lines = rows
+        .slice(0, PUSH_MAX_ITEMS)
+        .map(
+            ({ s, shared }) =>
+                `${s.name} · ${formatMoney(s.amount, s.currency)}${shared ? ` (${t.shareTag})` : ""}`,
+        );
+    if (rows.length > PUSH_MAX_ITEMS) {
+        lines.push(pushMore[lang](rows.length - PUSH_MAX_ITEMS));
+    }
+    if (all.length > 1) {
+        lines.push(`${t.totalLabel} ${formatTotal(all)}`);
+    }
+
     return {
         title: t.subject(all[0]?.name ?? "Subflow", all.length),
-        body: t.preheader(all.length, formatTotal(all)),
+        body: lines.join("\n"),
     };
 }
