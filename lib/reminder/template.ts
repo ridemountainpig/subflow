@@ -329,8 +329,14 @@ const PUSH_MAX_ITEMS = 5;
 // payloads over 4 KB, so long names are cut.
 const PUSH_MAX_NAME = 40;
 
+// Split by grapheme so a cut never separates a letter from its marks.
+const graphemes = new Intl.Segmenter(undefined, { granularity: "grapheme" });
+
 const shortName = (name: string) => {
-    const chars = Array.from(name.trim());
+    const chars = Array.from(
+        graphemes.segment(name.trim()),
+        (part) => part.segment,
+    );
     return chars.length > PUSH_MAX_NAME
         ? `${chars.slice(0, PUSH_MAX_NAME - 1).join("")}…`
         : chars.join("");
