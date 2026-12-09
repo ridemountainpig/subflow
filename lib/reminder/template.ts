@@ -325,6 +325,16 @@ export function buildReminderEmail(
 
 // Notifications show only a few lines, so long lists end with "+N more".
 const PUSH_MAX_ITEMS = 5;
+// Subscription names have no length limit, but push services may reject
+// payloads over 4 KB, so long names are cut.
+const PUSH_MAX_NAME = 40;
+
+const shortName = (name: string) => {
+    const chars = Array.from(name.trim());
+    return chars.length > PUSH_MAX_NAME
+        ? `${chars.slice(0, PUSH_MAX_NAME - 1).join("")}…`
+        : chars.join("");
+};
 
 const pushMore: Record<ReminderLanguage, (n: number) => string> = {
     en: (n) => `+${n} more`,
@@ -354,7 +364,7 @@ export function buildReminderPush(
         .slice(0, PUSH_MAX_ITEMS)
         .map(
             ({ s, shared }) =>
-                `${s.name} · ${formatMoney(s.amount, s.currency)}${shared ? ` (${t.shareTag})` : ""}`,
+                `${shortName(s.name)} · ${formatMoney(s.amount, s.currency)}${shared ? ` (${t.shareTag})` : ""}`,
         );
     if (rows.length > PUSH_MAX_ITEMS) {
         lines.push(pushMore[lang](rows.length - PUSH_MAX_ITEMS));
@@ -364,7 +374,10 @@ export function buildReminderPush(
     }
 
     return {
-        title: t.subject(all[0]?.name ?? "Subflow", all.length),
+        title: t.subject(
+            all[0] ? shortName(all[0].name) : "Subflow",
+            all.length,
+        ),
         body: lines.join("\n"),
     };
 }
